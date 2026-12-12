@@ -85,8 +85,10 @@ pub fn installed_config() -> (s: &'static str) {
 }
 
 /// Bind the running host adapter to this existing Verus operation.
-pub fn native_compiler_check() -> &'static str {
-    include_str!("../native-check.sh")
+pub fn native_compiler_check() -> (&'static str, &'static str, &'static str) {
+    (include_str!("../../check.sh"),
+     include_str!("../native-check.sh"),
+     include_str!("native-check.json"))
 }
 
 /// The deployed CI bootstrap is an input to the host checks.
@@ -112,12 +114,37 @@ mod native {
 
     #[test]
     fn native_compiler_check_uses_the_installed_selector_before_source_verification() {
-        let script = native_compiler_check();
-        let selector = r#"chrono-host-bootstrap select-native-cargo-library "$(pwd -P)/$product" "$scratch/build.jsonl""#;
-        let source_check = r#"chrono-host-bootstrap check-compiler-sources native "$stem""#;
-        let selection = script.find(selector).expect("registered Cargo selector");
-        let verification = script.find(source_check).expect("registered source check");
-        assert!(selection < verification);
+        let (entry, inner, declaration) = native_compiler_check();
+        assert!(entry.contains("component-check-v1"));
+        assert!(inner.contains("component-check-inner-v1"));
+        let request: serde_json::Value = serde_json::from_str(declaration).unwrap();
+        assert_eq!(request["product"], "crates/judge-workflow/Cargo.toml");
+        assert_eq!(request["inner"]["path"], ".chrono-harness/native-check.sh");
+        let sources: Vec<_> = request["sources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|source| source.as_str().unwrap())
+            .collect();
+        assert_eq!(
+            sources,
+            [
+                "src/lib.rs",
+                "src/verified_branch.rs",
+                "src/verified_certificate.rs",
+                "src/verified_evidence.rs",
+                "src/verified_execution.rs",
+                "src/verified_response.rs",
+                "src/verified_transition.rs",
+                "src/branch.rs",
+                "src/certificate.rs",
+                "src/evidence.rs",
+                "src/transition.rs",
+                "src/registration.rs",
+                "src/routes.rs",
+                "src/projects.rs",
+            ]
+        );
     }
 
     #[test]
