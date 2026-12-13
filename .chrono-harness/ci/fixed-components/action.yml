@@ -22,7 +22,7 @@ runs:
     - id: judge-filemap
       uses: chrono-harness/chrono-harness-judge-filemap@f1b52e59cdfac97661db84c3bb08776133b5d952
     - id: judge-mixed
-      uses: chrono-harness/chrono-harness-judge-mixed@fea5801e53a6b56417a602f157f14c5f85ee87f5
+      uses: chrono-harness/chrono-harness-judge-mixed@fa10994a5a2597eb4e0a2958561b54515c28f845
     - shell: bash
       env:
         BOOTSTRAP_EXECUTABLE: ${{ steps.host-bootstrap.outputs.executable }}
