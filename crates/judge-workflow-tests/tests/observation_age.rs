@@ -173,6 +173,26 @@ fn published_branch_is_bound_to_the_pull_merge_and_accepted_landing() {
         "base":{"ref":"main","repo":{"full_name":target}},
         "head":{"ref":"feat/ordinary","repo":{"full_name":"writer/books"},"sha":"source"}}});
     let parents = ["base".to_string(), "source".to_string()];
+    // Digest-valid detector evidence must still describe this head and its original base.
+    let fixed = |change: &str, replacement: Value| {
+        let mut context = ctx.clone();
+        let mut input = report.clone();
+        let mut event = payload.clone();
+        let branch = &mut context["github_branch_publication"];
+        branch["repository"] = json!(target);
+        branch["target_commit"] = json!("fork");
+        branch["head_publication"] =
+            json!({"activity":3,"head":"source","published_at":"2026-12-02T02:59:53Z"});
+        *branch.pointer_mut(change).unwrap() = replacement;
+        let recorded = &mut input["detection"]["worktree_observation"]["origin"];
+        recorded["publication"] = branch.clone();
+        recorded["source_context_sha256"] =
+            json!(hex::encode(Sha256::digest(serde_json::to_vec(branch).unwrap())));
+        event["pull_request"]["head"]["repo"]["full_name"] = json!(target);
+        published_round(&context, "ctx", "main", &input, &event, &parents)
+    };
+    assert!(fixed("/head_publication/head", json!("different")).is_err());
+    assert!(fixed("/head_publication/head", json!("source")).is_err()); // fork != base
     assert_eq!(
         published_round(&ctx, "ctx", "main", &report, &payload, &parents),
         Ok(())
