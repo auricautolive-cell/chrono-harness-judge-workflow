@@ -186,8 +186,9 @@ fn published_branch_is_bound_to_the_pull_merge_and_accepted_landing() {
         *branch.pointer_mut(change).unwrap() = replacement;
         let recorded = &mut input["detection"]["worktree_observation"]["origin"];
         recorded["publication"] = branch.clone();
-        recorded["source_context_sha256"] =
-            json!(hex::encode(Sha256::digest(serde_json::to_vec(branch).unwrap())));
+        recorded["source_context_sha256"] = json!(hex::encode(Sha256::digest(
+            serde_json::to_vec(branch).unwrap()
+        )));
         event["pull_request"]["head"]["repo"]["full_name"] = json!(target);
         published_round(&context, "ctx", "main", &input, &event, &parents)
     };
