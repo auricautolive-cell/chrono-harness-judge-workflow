@@ -422,6 +422,13 @@
       "resolution": "PATH-once",
       "version_argv": [
         "--version"
+      ],
+      "version_requirements": [
+        {
+          "consumer": "facts_git",
+          "feature": "git --no-optional-locks for read-only repository facts",
+          "minimum": "2.15.0"
+        }
       ]
     },
     {
@@ -477,7 +484,15 @@
       "program": "/bin/bash",
       "resolution": "PATH-once",
       "version_argv": [
-        "--version"
+        "-c",
+        "printf \"%s.%s.%s\\n\" \"${BASH_VERSINFO[0]}\" \"${BASH_VERSINFO[1]}\" \"${BASH_VERSINFO[2]}\""
+      ],
+      "version_requirements": [
+        {
+          "consumer": "judge-workflow.owner-check",
+          "feature": "set -o pipefail",
+          "minimum": "3.0.0"
+        }
       ]
     },
     {
