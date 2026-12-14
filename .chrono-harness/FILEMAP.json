@@ -1854,6 +1854,11 @@
     },
     {
       "kind": "runtime-input",
+      "from": "input:proof-verus-launcher",
+      "to": "project:judge-workflow"
+    },
+    {
+      "kind": "runtime-input",
       "from": "environment:PATH",
       "to": "project:judge-workflow"
     },
@@ -1870,6 +1875,11 @@
     {
       "kind": "runtime-input",
       "from": "tool:verus",
+      "to": "project:judge-workflow-tests"
+    },
+    {
+      "kind": "runtime-input",
+      "from": "input:proof-verus-launcher",
       "to": "project:judge-workflow-tests"
     },
     {
