@@ -100,10 +100,11 @@ fn landed_push_binds_the_accepted_origin_and_native_target() {
         Ok(Some(admission.clone()))
     );
     let workflow = json!({"target_branch":"dev","release_branch":"main"});
-    let check = |config: &serde_json::Value, input: &serde_json::Value, event: &serde_json::Value| {
-        let target = native_target(config, event, true)?;
-        landed_admission(&ctx, "context", target, input, event)
-    };
+    let check =
+        |config: &serde_json::Value, input: &serde_json::Value, event: &serde_json::Value| {
+            let target = native_target(config, event, true)?;
+            landed_admission(&ctx, "context", target, input, event)
+        };
     assert_eq!(check(&workflow, &report, &payload), Ok(Some(admission)));
     let mut release = report.clone();
     let mut push = payload.clone();
