@@ -100,6 +100,10 @@ fn landed_push_binds_the_accepted_origin_and_native_target() {
         Ok(Some(admission.clone()))
     );
     let workflow = json!({"target_branch":"dev","release_branch":"main"});
+    let pr = json!({"pull_request":{"base":{"ref":"main"}}});
+    assert_eq!(native_target(&workflow, &pr, false).unwrap(), "main");
+    assert!(native_target(&workflow, &pr, true).is_err());
+    assert!(native_target(&workflow, &json!({"ref":"refs/tags/main"}), true).is_err());
     let check =
         |config: &serde_json::Value, input: &serde_json::Value, event: &serde_json::Value| {
             let target = native_target(config, event, true)?;
@@ -114,7 +118,13 @@ fn landed_push_binds_the_accepted_origin_and_native_target() {
     assert!(check(&workflow, &report, &push).is_err());
     assert!(check(&workflow, &release, &payload).is_err());
     assert!(check(&json!({"target_branch":"dev"}), &release, &push).is_err());
-    for invalid in [json!(null), json!(42), json!(""), json!("dev")] {
+    for invalid in [
+        json!(null),
+        json!(42),
+        json!(""),
+        json!(" dev"),
+        json!("dev"),
+    ] {
         let bad = json!({"target_branch":"dev","release_branch":invalid});
         assert!(check(&bad, &report, &payload).is_err());
     }
