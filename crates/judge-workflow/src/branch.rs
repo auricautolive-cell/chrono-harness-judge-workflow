@@ -173,6 +173,16 @@ fn age_at(
     }
     Ok(age)
 }
+/// Resolve a native target before checking the independent detector admission.
+#[cfg(not(verus_keep_ghost))]
+pub fn native_target<'a>(
+    workflow: &'a Value,
+    _payload: &Value,
+    _landing: bool,
+) -> Result<&'a str, String> {
+    text(workflow, "target_branch")
+}
+
 /// The CI detector owns successful PR and merge-source resolution. Bind its retained
 /// observation to this full context and to the original native target push.
 #[cfg(not(verus_keep_ghost))]
@@ -416,7 +426,7 @@ pub(crate) fn native_round(
     let report =
         original(&json!({"path":evidence["report_path"],"sha256":evidence["report_sha256"]}))?;
     let payload = original(&evidence["payload"])?;
-    let target = text(workflow, "target_branch")?;
+    let target = native_target(workflow, &payload, landing)?;
     if evidence["event"] != report["event"] || evidence["source"] != report["source"] {
         return Err("E_BRANCH_CONTEXT: native event differs from its report".into());
     }
